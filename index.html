@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17233A">
+<title>Student Marks Entry</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── Access code gate ─────────────────────────────────────────────────── -->
+<div class="gate" id="gate" hidden>
+  <div class="gate__card">
+    <p class="gate__eyebrow" data-i18n="gateEyebrow">Staff access</p>
+    <h1 class="gate__title" data-i18n="gateTitle">Enter your access code</h1>
+    <p class="gate__note" data-i18n="gateNote">Your supervisor gives you this code. You only type it once on this phone.</p>
+    <input class="gate__input" id="gateInput" type="text" inputmode="numeric"
+           autocomplete="off" maxlength="12" aria-label="Access code">
+    <p class="gate__error" id="gateError" role="alert" hidden></p>
+    <button class="btn btn--primary btn--block" id="gateBtn" data-i18n="gateBtn">Continue</button>
+  </div>
+</div>
+
+<!-- ── App ──────────────────────────────────────────────────────────────── -->
+<div class="app" id="app" hidden>
+
+  <header class="masthead">
+    <div class="masthead__bar">
+      <div>
+        <p class="masthead__eyebrow" data-i18n="mastheadEyebrow">Education centers</p>
+        <h1 class="masthead__title" id="appTitle">Student Marks Entry</h1>
+      </div>
+      <div class="masthead__tools">
+        <button class="linkbtn" id="langBtn" type="button" lang="ar">العربية</button>
+        <button class="linkbtn" id="signOutBtn" type="button" data-i18n="changeCode">Change code</button>
+      </div>
+    </div>
+    <div class="rail" aria-hidden="true"><span class="rail__fill" id="railFill"></span></div>
+    <p class="rail__label" id="railLabel"></p>
+  </header>
+
+  <main class="sheet" id="sheet">
+
+    <!-- Completed lines are rendered here as an editable register -->
+    <ol class="ledger" id="ledger"></ol>
+
+    <!-- ── Step: Center ── -->
+    <section class="step" id="step-center" data-step="center">
+      <h2 class="step__title"><span class="step__n">1</span><span data-i18n="stepCenter">Center</span></h2>
+      <div class="choices" id="centerChoices" role="radiogroup" aria-label="Center"></div>
+    </section>
+
+    <!-- ── Step: Program ── -->
+    <section class="step" id="step-program" data-step="program" hidden>
+      <h2 class="step__title"><span class="step__n">2</span><span data-i18n="stepProgram">Program</span></h2>
+      <div class="choices choices--tight" id="programChoices" role="radiogroup" aria-label="Program"></div>
+    </section>
+
+    <!-- ── Step: Section ── -->
+    <section class="step" id="step-section" data-step="section" hidden>
+      <h2 class="step__title"><span class="step__n">3</span><span data-i18n="stepSection">Section</span></h2>
+      <div class="choices choices--grid" id="sectionChoices" role="radiogroup" aria-label="Section"></div>
+    </section>
+
+    <!-- ── Step: Student ── -->
+    <section class="step" id="step-student" data-step="student" hidden>
+      <h2 class="step__title"><span class="step__n">4</span><span data-i18n="stepStudent">Student</span></h2>
+      <div class="combo" id="studentCombo">
+        <input class="combo__input" id="studentSearch" type="text" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-controls="studentList"
+               data-i18n-ph="searchStudent" placeholder="Search by name or ID">
+        <ul class="combo__list" id="studentList" role="listbox" hidden></ul>
+      </div>
+      <p class="hint" id="studentHint"></p>
+    </section>
+
+    <!-- ── Step: Exam ── -->
+    <section class="step" id="step-exam" data-step="exam" hidden>
+      <h2 class="step__title"><span class="step__n">5</span><span data-i18n="stepExam">Exam</span></h2>
+      <p class="hint hint--strong" id="levelBadge"></p>
+      <div class="choices choices--tight" id="examChoices" role="radiogroup" aria-label="Exam"></div>
+    </section>
+
+    <!-- ── Step: Date ── -->
+    <section class="step" id="step-date" data-step="date" hidden>
+      <h2 class="step__title"><span class="step__n">6</span><span data-i18n="stepDate">Exam date</span></h2>
+      <input class="date" id="examDate" type="date" aria-label="Exam date">
+      <div class="quickdates">
+        <button class="chip" type="button" data-offset="0" data-i18n="today">Today</button>
+        <button class="chip" type="button" data-offset="-1" data-i18n="yesterday">Yesterday</button>
+      </div>
+      <button class="btn btn--primary btn--block" id="dateNext" data-i18n="loadQuestions">Load questions</button>
+    </section>
+
+    <!-- ── Step: Marks ── -->
+    <section class="step" id="step-marks" data-step="marks" hidden>
+      <h2 class="step__title"><span class="step__n">7</span><span data-i18n="stepMarks">Marks</span></h2>
+      <div id="marksList"></div>
+      <button class="btn btn--primary btn--block" id="marksNext" data-i18n="reviewBtn">Review before submitting</button>
+    </section>
+
+    <!-- ── Step: Review ── -->
+    <section class="step" id="step-review" data-step="review" hidden>
+      <h2 class="step__title"><span class="step__n">8</span><span data-i18n="stepReview">Review</span></h2>
+      <div class="card" id="reviewCard"></div>
+      <div class="actions">
+        <button class="btn btn--ghost" id="reviewBack" data-i18n="editBtn">Back to marks</button>
+        <button class="btn btn--primary" id="reviewSubmit" data-i18n="submitBtn">Submit marks</button>
+      </div>
+    </section>
+
+    <!-- ── Step: Done ── -->
+    <section class="step" id="step-done" data-step="done" hidden>
+      <div class="done">
+        <p class="done__stamp" id="doneStamp" data-i18n="saved">Saved</p>
+        <h2 class="done__title" data-i18n="doneTitle">Marks submitted successfully.</h2>
+        <p class="done__sub" id="doneSub"></p>
+      </div>
+      <button class="btn btn--primary btn--block" id="againBtn" data-i18n="anotherStudent">Enter another student</button>
+      <button class="btn btn--ghost btn--block" id="restartBtn" data-i18n="startOver">Start over from center</button>
+    </section>
+
+  </main>
+
+  <!-- ── Live tally: the signature element ── -->
+  <div class="tally" id="tally" hidden>
+    <span class="tally__label" data-i18n="runningTotal">Running total</span>
+    <span class="tally__score"><b id="tallyTotal">0</b><span class="tally__slash">/</span><span id="tallyMax">0</span></span>
+    <span class="tally__pct" id="tallyPct">0%</span>
+  </div>
+
+  <footer class="footnote">
+    <span id="footNote"></span>
+  </footer>
+</div>
+
+<!-- ── Duplicate dialog ─────────────────────────────────────────────────── -->
+<div class="modal" id="dupModal" hidden>
+  <div class="modal__card" role="alertdialog" aria-labelledby="dupTitle">
+    <h2 class="modal__title" id="dupTitle" data-i18n="dupTitle">Already entered</h2>
+    <p class="modal__body" id="dupBody"></p>
+    <div class="actions">
+      <button class="btn btn--ghost" id="dupCancel" data-i18n="cancel">Cancel</button>
+      <button class="btn btn--danger" id="dupUpdate" data-i18n="updateExisting">Update existing record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ────────────────────────────────────────────────────────────── -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ── Busy overlay ─────────────────────────────────────────────────────── -->
+<div class="busy" id="busy" hidden><div class="busy__dot"></div><span id="busyText"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
